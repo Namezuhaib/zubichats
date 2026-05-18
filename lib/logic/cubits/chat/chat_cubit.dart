@@ -79,8 +79,9 @@ class ChatCubit extends Cubit<ChatState> {
     if (state.status != ChatStatus.loaded ||
         state.messages.isEmpty ||
         !state.hasMoreMessages ||
-        state.isLoadingMore)
+        state.isLoadingMore) {
       return;
+    }
 
     try {
       emit(state.copyWith(isLoadingMore: true));

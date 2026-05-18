@@ -26,7 +26,7 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton(() => ContactRepository());
   getIt.registerLazySingleton(() => ChatRepository());
   getIt.registerLazySingleton(
-    () => AuthCubit(authRepository: AuthRepository()),
+    () => AuthCubit(authRepository: getIt<AuthRepository>()),
   );
   getIt.registerFactory(
     () => ChatCubit(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zubichats/config/theme/app_theme.dart';
@@ -23,20 +25,40 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  late AppLifeCycleObserver _lifeCycleObserver;
+  AppLifeCycleObserver? _lifeCycleObserver;
+  StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
-    getIt<AuthCubit>().stream.listen((state) {
-      if (state.status == AuthStatus.authenticated && state.user != null) {
-        _lifeCycleObserver = AppLifeCycleObserver(
-          userId: state.user!.uid,
-          chatRepository: getIt<ChatRepository>(),
-        );
-      }
-      WidgetsBinding.instance.addObserver(_lifeCycleObserver);
-    });
     super.initState();
+    _authSubscription = getIt<AuthCubit>().stream.listen(_onAuthStateChanged);
+  }
+
+  void _onAuthStateChanged(AuthState state) {
+    if (state.status == AuthStatus.authenticated && state.user != null) {
+      if (_lifeCycleObserver != null) return;
+      _lifeCycleObserver = AppLifeCycleObserver(
+        userId: state.user!.uid,
+        chatRepository: getIt<ChatRepository>(),
+      );
+      WidgetsBinding.instance.addObserver(_lifeCycleObserver!);
+      return;
+    }
+    _removeLifeCycleObserver();
+  }
+
+  void _removeLifeCycleObserver() {
+    final observer = _lifeCycleObserver;
+    if (observer == null) return;
+    WidgetsBinding.instance.removeObserver(observer);
+    _lifeCycleObserver = null;
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    _removeLifeCycleObserver();
+    super.dispose();
   }
 
   @override

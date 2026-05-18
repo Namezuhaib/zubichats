@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -218,7 +217,7 @@ class _ChatMessageScreenState extends State<ChatMessageScreen> {
             return Center(child: CircularProgressIndicator());
           }
           if (state.status == ChatStatus.error) {
-            Center(child: Text(state.error ?? "Somthing went wrong"));
+            return Center(child: Text(state.error ?? "Somthing went wrong"));
           }
           return Column(
             children: [

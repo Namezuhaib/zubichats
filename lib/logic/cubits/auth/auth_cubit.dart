@@ -78,9 +78,17 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signOut() async {
     try {
       await _authRepository.signOut();
-      emit(state.copyWith(status: AuthStatus.unauthenticated, user: null));
+      emit(
+        const AuthState(status: AuthStatus.unauthenticated),
+      );
     } catch (e) {
       emit(state.copyWith(status: AuthStatus.error, error: e.toString()));
     }
+  }
+
+  @override
+  Future<void> close() {
+    _authStateSubscription?.cancel();
+    return super.close();
   }
 }

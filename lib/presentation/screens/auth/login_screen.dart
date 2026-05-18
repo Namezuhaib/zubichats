@@ -81,8 +81,8 @@ class _LoginScreenState extends State<LoginScreen> {
       listener: (context, state) {
         if (state.status == AuthStatus.authenticated) {
           getIt<AppRouter>().pushAndRemoveUntil(HomeScreen());
-        } else if (state.status == AuthStatus.error && state.error != null) {
-          UiUtils.showSnackBar(context, message: state.error!);
+        } else if (state.status == AuthStatus.error) {
+          UiUtils.showSnackBar(context, message: state.error);
         }
       },
       builder: (context, state) {
